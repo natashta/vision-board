@@ -1,8 +1,3 @@
-import { CATEGORIES, LAYOUTS, THEMES, ICONS, RIVER_PATH, RIVER_LINES, RIVER_LABELS, ORBITS, CENTER, defaultPositions } from './data.js';
-import { frame, loop, fitWord } from './sketch.js';
-import { loadState, saveState, loadPhotos, savePhoto, deletePhoto } from './storage.js';
-import { drawBoard, toPdf } from './export.js';
-
 const $ = (selector) => document.querySelector(selector);
 const board = $('.board');
 const cellsBox = $('.cells');
@@ -17,7 +12,7 @@ let own = []; // загруженные пользователем
 let selected = null; // выбранная тапом картинка
 let drag = null;
 
-const findPicture = (id) => [...own, ...shared, ...ICONS].find((picture) => picture.id === id) ?? null;
+const findPicture = (id) => [...own, ...shared].find((picture) => picture.id === id) ?? null;
 const persist = () => saveState(state);
 const update = () => { persist(); render(); };
 
@@ -111,8 +106,11 @@ function renderBackdrop() {
 }
 
 function renderTray() {
+  const empty = [...own, ...shared].every((picture) => state.pics.includes(picture.id));
+  note.textContent ||= '';
+  tray.dataset.empty = empty ? 'Нет картинок. Положи файлы в папку images, запусти start.py или нажми Загрузить свои картинки.' : '';
   tray.replaceChildren(
-    ...[...own, ...shared, ...ICONS]
+    ...[...own, ...shared]
       .filter((picture) => !state.pics.includes(picture.id))
       .map((picture) => {
         const button = element('button', 'thumb', { type: 'button', ariaLabel: picture.name, ariaPressed: String(selected === picture.id) });
@@ -287,16 +285,10 @@ async function addPhoto(photo) {
   }
 }
 
-function download(blob, name) {
-  const link = element('a', '', { href: URL.createObjectURL(blob), download: name });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
-
 $('[data-action="upload"]').onchange = async ({ target }) => {
   for (const file of target.files) {
     try {
-      await addPhoto({ id: `own:${crypto.randomUUID()}`, name: 'Моя картинка', color: '#fff', src: await shrink(file) });
+      await addPhoto({ id: `own:${Date.now()}-${Math.random().toString(36).slice(2)}`, name: 'Моя картинка', color: '#fff', src: await shrink(file) });
     } catch {
       note.textContent = `Не получилось открыть ${file.name}`;
     }
@@ -320,28 +312,8 @@ $('[data-action="reset"]').onclick = () => {
   update();
 };
 
-$('[data-action="backup"]').onclick = () =>
-  download(new Blob([JSON.stringify({ state, photos: own })], { type: 'application/json' }), 'karta-zhelaniy.json');
-
-$('[data-action="restore"]').onchange = async ({ target }) => {
-  try {
-    const copy = JSON.parse(await readFile(target.files[0], 'readAsText'));
-    const { state: saved, photos } = copy;
-    const valid = saved.pics?.length === CATEGORIES.length && THEMES[saved.theme] && LAYOUTS[saved.layout] &&
-      Object.keys(LAYOUTS).every((name) => saved.pos?.[name]?.length === CATEGORIES.length) && Array.isArray(photos);
-    if (!valid) throw new Error('bad copy');
-    for (const photo of photos) {
-      if (!own.some(({ id }) => id === photo.id)) await addPhoto(photo);
-    }
-    Object.assign(state, saved);
-    update();
-  } catch {
-    note.textContent = 'Это не похоже на копию карты.';
-  }
-  target.value = '';
-};
-
 $('[data-action="save"]').onclick = async () => {
+  try {
   await document.fonts.ready;
   const canvas = await drawBoard(state, findPicture);
   const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -352,6 +324,10 @@ $('[data-action="save"]').onclick = async () => {
   }
   dialog.querySelector('img').src = $('[data-file="png"]').href;
   dialog.showModal();
+  } catch {
+    // со своими файлами из images/ при открытии с диска браузер запрещает читать canvas
+    note.textContent = 'Не получилось сохранить. Открой страницу через Live Server или с GitHub Pages.';
+  }
 };
 
 // ---------- запуск ----------
@@ -367,10 +343,12 @@ render();
 
 async function load() {
   own = await loadPhotos().catch(() => []);
-  shared = await fetch('images/list.json')
-    .then((response) => response.json())
-    .then((list) => list.map(({ file, name }) => ({ id: `img:${file}`, name, color: '#fff', src: `images/${file}` })))
-    .catch(() => []);
+  // в списке просто имена файлов; старый формат { file, name } тоже читается, подпись не показывается
+  shared = (window.SHARED_IMAGES ?? []).map((item) => {
+    const file = typeof item === 'string' ? item : item.file;
+    return { id: `img:${file}`, name: 'Картинка', color: '#fff', src: `images/${file}` };
+  });
+  state.pics = state.pics.map((id) => (id?.startsWith('icon:') ? null : id));
   render();
   await document.fonts.ready;
   render(); // слова подгоняются заново уже с нужным шрифтом

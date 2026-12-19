@@ -4,7 +4,7 @@ const STATE_KEY = 'vision-board';
 const DB_NAME = 'vision-board';
 const STORE = 'photos';
 
-export function loadState() {
+function loadState() {
   try {
     return JSON.parse(localStorage.getItem(STATE_KEY));
   } catch {
@@ -12,7 +12,7 @@ export function loadState() {
   }
 }
 
-export function saveState(state) {
+function saveState(state) {
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(state));
   } catch {
@@ -20,7 +20,7 @@ export function saveState(state) {
   }
 }
 
-const open = () =>
+const openDb = () =>
   new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, 1);
     request.onupgradeneeded = () => request.result.createObjectStore(STORE, { keyPath: 'id' });
@@ -29,7 +29,7 @@ const open = () =>
   });
 
 async function run(mode, action) {
-  const db = await open();
+  const db = await openDb();
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE, mode);
     const request = action(transaction.objectStore(STORE));
@@ -38,6 +38,6 @@ async function run(mode, action) {
   });
 }
 
-export const loadPhotos = () => run('readonly', (store) => store.getAll());
-export const savePhoto = (photo) => run('readwrite', (store) => store.put(photo));
-export const deletePhoto = (id) => run('readwrite', (store) => store.delete(id));
+const loadPhotos = () => run('readonly', (store) => store.getAll());
+const savePhoto = (photo) => run('readwrite', (store) => store.put(photo));
+const deletePhoto = (id) => run('readwrite', (store) => store.delete(id));

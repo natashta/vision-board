@@ -1,6 +1,3 @@
-import { CATEGORIES, THEMES, RIVER_PATH, RIVER_LINES, RIVER_LABELS, ORBITS, CENTER } from './data.js';
-import { frame, loop, fitWord } from './sketch.js';
-
 const loadImage = (src) =>
   new Promise((resolve) => {
     const image = new Image();
@@ -10,7 +7,7 @@ const loadImage = (src) =>
   });
 
 /** Рисует карту на canvas: без кнопок и панели */
-export async function drawBoard(state, findPicture) {
+async function drawBoard(state, findPicture) {
   const canvas = document.createElement('canvas');
   canvas.width = 2240;
   canvas.height = 1920;
@@ -124,7 +121,7 @@ export async function drawBoard(state, findPicture) {
 }
 
 /** PDF из одной страницы с картинкой внутри, без библиотек */
-export function toPdf(canvas) {
+function toPdf(canvas) {
   const jpeg = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]);
   const content = 'q 840 0 0 720 0 0 cm /Im0 Do Q';
   const objects = [

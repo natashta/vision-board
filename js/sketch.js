@@ -10,7 +10,7 @@ function random(seed) {
 const f = (value) => value.toFixed(1);
 
 /** Прямоугольник от руки вокруг ячейки w×h (с полями по 18px) */
-export function frame(w, h, seed) {
+function frame(w, h, seed) {
   const rnd = random(seed);
   const line = (x1, y1, x2, y2) =>
     `M${f(x1)} ${f(y1)}Q${f((x1 + x2) / 2 + rnd(-3, 3))} ${f((y1 + y2) / 2 + rnd(-3, 3))} ${f(x2)} ${f(y2)}`;
@@ -26,7 +26,7 @@ export function frame(w, h, seed) {
 }
 
 /** Кружок от руки вокруг точки 0,0 */
-export function loop(seed) {
+function loop(seed) {
   const rnd = random(seed);
   const cx = rnd(-4, 4), cy = rnd(-4, 4), start = rnd(0, 6.28);
   const points = Array.from({ length: 12 }, (_, k) => {
@@ -42,7 +42,7 @@ export function loop(seed) {
 }
 
 /** Размер и растяжение слова, чтобы оно заняло всю карточку */
-export function fitWord(lines, { w, h }) {
+function fitWord(lines, { w, h }) {
   const context = document.createElement('canvas').getContext('2d');
   context.font = '600 100px Onest, sans-serif';
   const widest = Math.max(...lines.map((line) => context.measureText(line).width));

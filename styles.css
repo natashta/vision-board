@@ -81,3 +81,5 @@ button, .button { font: 600 14px Onest, system-ui, sans-serif; cursor: pointer; 
 .export img { display: block; max-width: 100%; max-height: 72vh; margin: 0 auto 16px; }
 .export .row { flex-wrap: wrap; justify-content: center; }
 .export form .button { background: #fff; color: #17181f; }
+
+.tray[data-empty]:not([data-empty=""])::before { content: attr(data-empty); grid-column: 1 / -1; font-size: 13px; line-height: 17px; }
