@@ -31,6 +31,6 @@ const defaultPositions = () =>
 
 const RIVER_PATH = 'M40 598 C240 378 370 748 570 528 S920 328 1100 468';
 const RIVER_LINES = 'M305 128V920M570 128V920M835 128V920';
-const RIVER_LABELS = [['Сейчас', 57], ['Конец 2027 г.', 852]];
+const RIVER_LABELS = [['Скоро', 57], ['Конец 2027 г.', 852]];
 const ORBITS = [[220, 170], [430, 315]];
 const CENTER = { x: 570, y: 524 };
