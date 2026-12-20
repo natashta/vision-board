@@ -2,9 +2,13 @@
 
 Чистые HTML, CSS и JS, без сборки и зависимостей.
 
+## Деплой
+
+Перейти к карте: https://natashta.github.io/vision-board/
+
 ## Запуск
 
-Нужен локальный сервер (ES-модули не работают из файла): Live Server в редакторе
+Нужен локальный сервер (Live Server)
 или `python3 -m http.server` в этой папке.
 
 ## GitHub Pages
